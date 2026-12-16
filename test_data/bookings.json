@@ -1,0 +1,26 @@
+[
+  {
+    "firstname": "Akanksha",
+    "lastname": "Tester",
+    "totalprice": 4500,
+    "depositpaid": true,
+    "bookingdates": {"checkin": "2027-01-10", "checkout": "2027-01-15"},
+    "additionalneeds": "Breakfast"
+  },
+  {
+    "firstname": "Ravi",
+    "lastname": "Kumar",
+    "totalprice": 0,
+    "depositpaid": false,
+    "bookingdates": {"checkin": "2027-02-01", "checkout": "2027-02-02"},
+    "additionalneeds": "Late checkout"
+  },
+  {
+    "firstname": "Unicode Ñame",
+    "lastname": "Ünïcødé",
+    "totalprice": 999999,
+    "depositpaid": true,
+    "bookingdates": {"checkin": "2027-03-20", "checkout": "2027-04-20"},
+    "additionalneeds": ""
+  }
+]

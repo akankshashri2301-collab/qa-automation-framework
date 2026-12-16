@@ -1,0 +1,12 @@
+[
+  {"id": "return_window", "question": "How many days do I have to return my order after delivery?",
+   "must_contain": ["30 days"], "expected_source": "KB-101"},
+  {"id": "refund_time", "question": "When will my refund be credited to my payment method?",
+   "must_contain": ["5-7 business days"], "expected_source": "KB-102"},
+  {"id": "express_time", "question": "How fast is express delivery in business days?",
+   "must_contain": ["1-2 business days"], "expected_source": "KB-103"},
+  {"id": "express_cost", "question": "What does express delivery cost, and is it free above some order value?",
+   "must_contain": ["99", "999"], "expected_source": "KB-104"},
+  {"id": "support_hours", "question": "What are your customer support hours on Saturday?",
+   "must_contain": ["9 AM", "9 PM"], "expected_source": "KB-105"}
+]

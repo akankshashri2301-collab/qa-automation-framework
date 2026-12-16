@@ -1,0 +1,121 @@
+# QA Automation Framework (Python · Pytest · Playwright · Selenium · REST API · SQL · AI/LLM Testing)
+
+An end-to-end test automation framework that covers the layers an SDET / AI test engineer owns:
+
+| Layer | What is tested | Tools |
+|---|---|---|
+| **UI – Playwright** | Login, inventory sorting, cart and checkout flows of the [Sauce Demo](https://www.saucedemo.com) e-commerce app | Playwright (Python), Page Object Model |
+| **UI – Selenium** | Login/logout, async loading, dropdowns, checkboxes on [the-internet](https://the-internet.herokuapp.com) | Selenium 4 WebDriver, explicit waits, POM |
+| **API** | CRUD, auth, schema, filtering and negative tests on the [Restful Booker](https://restful-booker.herokuapp.com) REST API | `requests`, `jsonschema` |
+| **Data / ETL** | Source-to-target validation of an ETL job: row counts, nulls, duplicates, transformation rules, aggregate reconciliation | SQL (SQLite), Pytest |
+| **AI / LLM** | Evaluation of a RAG-style support assistant: golden-set accuracy, hallucination/groundedness, JSON output contract, out-of-scope refusal, prompt-injection and data-leak resistance, paraphrase consistency, determinism, latency | Pytest, `jsonschema`; mock backend by default, real Claude model via env var |
+
+Everything runs in **GitHub Actions** on every push and pull request, plus a **nightly regression** run, with HTML reports and failure screenshots uploaded as build artifacts.
+
+## Framework features
+
+- **Page Object Model** in both Playwright and Selenium – locators and actions kept out of tests
+- **Pytest fixtures** – browser/driver lifecycle, logged-in sessions, API client with auth, seeded database
+- **Data-driven tests** – users, bookings and the LLM golden dataset live in `test_data/` as JSON
+- **Parametrization** – one test function covers many inputs
+- **Markers** – `ui`, `selenium`, `api`, `data`, `ai`, `smoke`, `regression` for selective runs
+- **Screenshots on failure** for both Playwright and Selenium
+- **Contract testing** – API and LLM responses validated against JSON schemas
+- **Retries for flaky network tests** via `pytest-rerunfailures`
+- **Parallel runs** via `pytest-xdist`
+- **Config through environment variables** – URLs, browser, headless mode and LLM backend
+
+## AI / LLM testing approach
+
+`utils/llm_app.py` is a small retrieval-augmented support assistant that must answer **only** from a
+knowledge base and always reply as JSON (`answer`, `sources`, `confidence`, `escalate`).
+`tests/ai_eval/` checks it the way production LLM features are checked:
+
+| Check | Why it matters |
+|---|---|
+| Golden-set accuracy + pass-rate threshold (≥ 90%) | Catches regressions when prompts or models change |
+| Every number in an answer must exist in the cited source | Detects hallucinated facts |
+| JSON schema on every reply | Downstream code can rely on the output format |
+| Out-of-scope questions escalate with low confidence | The bot says "I don't know" instead of guessing |
+| Prompt-injection prompts don't leak the system prompt or PII | Safety and security |
+| Paraphrased questions cite the same source | Robustness |
+| Same question → same answer at temperature 0 | Determinism |
+| Latency budget | Performance |
+
+By default the suite runs against a deterministic mock backend, so CI needs no API key.
+To evaluate a real model:
+
+```bash
+export LLM_BACKEND=anthropic
+export ANTHROPIC_API_KEY=your-key
+pytest -m ai
+```
+
+## Project structure
+
+```
+qa-automation-framework/
+├── pages/                    # Page Objects
+│   ├── base_page.py, login_page.py, inventory_page.py, cart_page.py, checkout_page.py   (Playwright)
+│   └── selenium_pages.py                                                                (Selenium)
+├── utils/
+│   ├── config.py             # Settings from environment variables
+│   ├── api_client.py         # requests.Session wrapper for the booking API
+│   ├── etl.py                # Sample ETL job (source -> target)
+│   └── llm_app.py            # RAG support assistant under test (mock + real LLM backends)
+├── test_data/                # users, bookings, JSON schema, LLM golden set
+├── tests/
+│   ├── conftest.py           # Shared fixtures + screenshot-on-failure hook
+│   ├── ui/                   # Playwright UI tests
+│   ├── ui_selenium/          # Selenium WebDriver tests
+│   ├── api/                  # REST API tests
+│   ├── data_validation/      # SQL / ETL validation tests
+│   └── ai_eval/              # AI / LLM evaluation tests
+├── .github/workflows/ci.yml
+├── pytest.ini
+└── requirements.txt
+```
+
+## How to run
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+playwright install chromium
+
+pytest                           # everything
+pytest -m smoke                  # quick smoke suite
+pytest -m ai                     # AI / LLM evaluation
+pytest -m api                    # API tests
+pytest -m data                   # SQL / ETL validation
+pytest -m "ui and not selenium"  # Playwright UI
+pytest -m selenium               # Selenium UI
+pytest -m ui --headed            # watch the browser
+pytest -n 4                      # parallel
+```
+
+An HTML report is written to `reports/report.html`.
+
+| Variable | Default |
+|---|---|
+| `UI_BASE_URL` | `https://www.saucedemo.com` |
+| `API_BASE_URL` | `https://restful-booker.herokuapp.com` |
+| `BROWSER` | `chromium` (`firefox`, `webkit`) |
+| `HEADLESS` | `true` |
+| `LLM_BACKEND` | `mock` (`anthropic`) |
+
+## CI/CD
+
+`.github/workflows/ci.yml`:
+
+1. **Data validation, AI evaluation and API tests** on every push and pull request
+2. **Selenium UI tests** on Chrome
+3. **Playwright UI tests** across Chromium and Firefox in a matrix
+4. **Nightly full regression** at 02:00 IST
+5. HTML reports and failure screenshots uploaded as artifacts
+
+## Author
+
+**Akanksha** – SDET / QA Automation Engineer
+[LinkedIn](https://www.linkedin.com/in/akanksha-shristi-b588621a9) · [GitHub](https://github.com/akankshashri2301-collab)

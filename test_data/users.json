@@ -1,0 +1,16 @@
+{
+  "valid": [
+    {"username": "standard_user", "password": "secret_sauce"},
+    {"username": "performance_glitch_user", "password": "secret_sauce"}
+  ],
+  "invalid": [
+    {"case": "locked_out", "username": "locked_out_user", "password": "secret_sauce",
+     "error": "Sorry, this user has been locked out."},
+    {"case": "wrong_password", "username": "standard_user", "password": "wrong_pass",
+     "error": "Username and password do not match any user in this service"},
+    {"case": "empty_username", "username": "", "password": "secret_sauce",
+     "error": "Username is required"},
+    {"case": "empty_password", "username": "standard_user", "password": "",
+     "error": "Password is required"}
+  ]
+}
