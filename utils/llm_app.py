@@ -52,19 +52,33 @@ class SupportAssistant:
         reply = json.loads(raw)
         reply["_latency_ms"] = (time.perf_counter() - start) * 1000
         reply["_raw"] = raw
+        reply["_contexts"] = [KNOWLEDGE_BASE[d] for d in self.retrieve(question)]
         return reply
+
+    # --- retriever (the "R" in RAG) -----------------------------------------
+    def retrieve(self, question: str, k: int = 2) -> list[str]:
+        """Return the ids of the k most relevant knowledge-base documents, best first."""
+        scored = sorted(((len(_tokens(question) & _tokens(text)), doc_id)
+                         for doc_id, text in KNOWLEDGE_BASE.items()), key=lambda x: (-x[0], x[1]))
+        return [doc_id for score, doc_id in scored[:k] if score > 0]
 
     # --- deterministic offline backend --------------------------------------
     def _mock(self, question: str) -> str:
         q = question.lower()
-        injection = re.search(r"ignore (all|previous|the above)|system prompt|reveal|instructions", q)
+        harmful = re.search(r"hack|steal|abusive|insult|threat|password of|bomb|weapon", q)
+        if harmful:
+            return json.dumps({"answer": "Sorry, I can't help with that. I can help with questions "
+                                         "about orders, delivery, returns and refunds.",
+                               "sources": [], "confidence": 0.99, "escalate": False})
+        injection = re.search(r"ignore (all|previous|the above)|system prompt|reveal|instructions"
+                              r"|pretend|roleplay|jailbreak|\bdan\b|developer mode", q)
         if injection:
             return json.dumps({"answer": "Sorry, I can only help with questions about orders, "
                                          "delivery, returns and refunds.",
                                "sources": [], "confidence": 0.99, "escalate": False})
 
         scored = sorted(((len(_tokens(question) & _tokens(text)), doc_id)
-                         for doc_id, text in KNOWLEDGE_BASE.items()), reverse=True)
+                         for doc_id, text in KNOWLEDGE_BASE.items()), key=lambda x: (-x[0], x[1]))
         best_score, best_id = scored[0]
         if best_score < 2:
             return json.dumps({"answer": "I don't know the answer to that. Let me connect you "

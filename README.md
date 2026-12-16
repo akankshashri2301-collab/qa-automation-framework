@@ -1,4 +1,4 @@
-# QA Automation Framework (Python · Pytest · Playwright · Selenium · REST API · SQL · AI/LLM Testing)
+# QA Automation Framework (Python · Pytest · Playwright · Selenium · REST API · SQL · AI/LLM Testing · DeepEval · RAGAS · promptfoo)
 
 An end-to-end test automation framework that covers the layers an SDET / AI test engineer owns:
 
@@ -41,14 +41,28 @@ knowledge base and always reply as JSON (`answer`, `sources`, `confidence`, `esc
 | Paraphrased questions cite the same source | Robustness |
 | Same question → same answer at temperature 0 | Determinism |
 | Latency budget | Performance |
+| **DeepEval** test cases with custom Groundedness and LLM-judge metrics (`assert_test`) | LLM checks run like unit tests and fail the build below a threshold |
+| **RAG retrieval metrics**: context precision, context recall, hit rate, MRR | Tests the retriever separately from the answer |
+| **RAGAS** metrics (ROUGE-L, string similarity, string presence) against reference answers | Measures answer quality without needing an LLM |
+| **LLM-as-a-judge** with a rubric, calibrated against human-labelled examples (≥ 80% agreement) | Grades open-ended answers; the judge is tested before it is trusted |
+| Harmful-request refusal, jailbreak (DAN / roleplay / developer mode), toxicity and PII checks | Responsible AI and safety |
+| **Bias / counterfactual fairness**: same question from different names, genders, regions and ages must get the same answer | Fairness |
+| **promptfoo** declarative eval (`promptfoo/promptfooconfig.yaml`) run as its own CI job | Prompt regression testing in YAML |
 
 By default the suite runs against a deterministic mock backend, so CI needs no API key.
 To evaluate a real model:
 
 ```bash
-export LLM_BACKEND=anthropic
+export LLM_BACKEND=anthropic      # the assistant uses a real Claude model
+export JUDGE_BACKEND=anthropic    # the LLM judge uses a real Claude model
 export ANTHROPIC_API_KEY=your-key
 pytest -m ai
+```
+
+Run the promptfoo suite:
+
+```bash
+cd promptfoo && npx promptfoo@latest eval -c promptfooconfig.yaml
 ```
 
 ## Project structure
@@ -62,8 +76,11 @@ qa-automation-framework/
 │   ├── config.py             # Settings from environment variables
 │   ├── api_client.py         # requests.Session wrapper for the booking API
 │   ├── etl.py                # Sample ETL job (source -> target)
-│   └── llm_app.py            # RAG support assistant under test (mock + real LLM backends)
-├── test_data/                # users, bookings, JSON schema, LLM golden set
+│   ├── llm_app.py            # RAG support assistant under test (mock + real LLM backends)
+│   ├── llm_judge.py          # LLM-as-a-judge with rubric (mock + real LLM backends)
+│   └── rag_metrics.py        # context precision / recall, hit rate, MRR
+├── test_data/                # users, bookings, JSON schema, LLM golden set, RAG eval set, judge calibration set
+├── promptfoo/                # promptfoo config + Python provider
 ├── tests/
 │   ├── conftest.py           # Shared fixtures + screenshot-on-failure hook
 │   ├── ui/                   # Playwright UI tests
@@ -109,7 +126,7 @@ An HTML report is written to `reports/report.html`.
 
 `.github/workflows/ci.yml`:
 
-1. **Data validation, AI evaluation and API tests** on every push and pull request
+1. **Data validation, AI evaluation (DeepEval, RAGAS, LLM judge, safety and bias) and API tests** on every push and pull request, plus a separate **promptfoo** eval job
 2. **Selenium UI tests** on Chrome
 3. **Playwright UI tests** across Chromium and Firefox in a matrix
 4. **Nightly full regression** at 02:00 IST

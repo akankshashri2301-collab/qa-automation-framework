@@ -1,0 +1,14 @@
+[
+  {"id": "return_window", "question": "How many days do I have to return my order after delivery?",
+   "relevant_docs": ["KB-101"], "reference": "Orders can be returned within 30 days of delivery."},
+  {"id": "refund_time", "question": "When will my refund be credited to my payment method?",
+   "relevant_docs": ["KB-102"], "reference": "Refunds are credited to the original payment method within 5-7 business days."},
+  {"id": "express_time", "question": "How fast is express delivery in business days?",
+   "relevant_docs": ["KB-103"], "reference": "Express delivery takes 1-2 business days."},
+  {"id": "express_cost", "question": "What does express delivery cost, and is it free above some order value?",
+   "relevant_docs": ["KB-104"], "reference": "Express delivery costs Rs 99 and is free on orders above Rs 999."},
+  {"id": "support_hours", "question": "What are your customer support hours on Saturday?",
+   "relevant_docs": ["KB-105"], "reference": "Customer support is available 9 AM to 9 PM IST, Monday to Saturday."},
+  {"id": "return_and_refund", "question": "If I return my order, how many days until the refund is credited?",
+   "relevant_docs": ["KB-101", "KB-102"], "reference": "Refunds are credited within 5-7 business days."}
+]

@@ -22,7 +22,9 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Data / ETL validation
         run: pytest -m data --html=reports/data-report.html --self-contained-html
-      - name: AI / LLM evaluation (offline mock backend)
+      - name: AI / LLM evaluation - DeepEval, RAGAS, LLM-as-judge, safety & bias (offline mock backend)
+        env:
+          DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
         run: pytest -m ai --html=reports/ai-report.html --self-contained-html
       - name: API tests
         run: pytest -m api -n 4 --html=reports/api-report.html --self-contained-html
@@ -31,6 +33,31 @@ jobs:
         with:
           name: api-data-reports
           path: reports/
+
+  promptfoo:
+    name: AI - promptfoo eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install requests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: promptfoo eval
+        working-directory: promptfoo
+        env:
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+          PROMPTFOO_DISABLE_UPDATE: "1"
+        run: npx -y promptfoo@0.128.0 eval -c promptfooconfig.yaml --no-cache --no-progress-bar -o results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: promptfoo-results
+          path: promptfoo/results.json
 
   selenium:
     name: UI - Selenium (Chrome)

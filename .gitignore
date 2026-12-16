@@ -8,3 +8,5 @@ screenshots/
 test-results/
 *.db
 .env
+promptfoo/results.json
+.deepeval/
