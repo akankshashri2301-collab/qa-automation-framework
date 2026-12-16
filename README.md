@@ -1,4 +1,21 @@
-# QA Automation Framework (Python · Pytest · Playwright · Selenium · REST API · SQL · AI/LLM Testing · DeepEval · RAGAS · promptfoo)
+# QA & AI Testing Framework: AI/LLM Testing Demo + Test Automation
+
+[![Test Automation CI](https://github.com/akankshashri2301-collab/qa-automation-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/akankshashri2301-collab/qa-automation-framework/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![DeepEval](https://img.shields.io/badge/AI%20eval-DeepEval-purple) ![RAGAS](https://img.shields.io/badge/RAG%20eval-RAGAS-purple) ![promptfoo](https://img.shields.io/badge/prompt%20tests-promptfoo-purple) ![Playwright](https://img.shields.io/badge/UI-Playwright%20%7C%20Selenium-green)
+
+> **AI testing demo:** a RAG customer-support chatbot tested for hallucination, retrieval quality,
+> prompt injection, jailbreaks, PII leaks, toxicity and bias, using **DeepEval, RAGAS, promptfoo and
+> LLM-as-a-judge**, with every AI check running as a quality gate in GitHub Actions.
+> Start here: [`tests/ai_eval/`](tests/ai_eval) · [`promptfoo/promptfooconfig.yaml`](promptfoo/promptfooconfig.yaml) · [AI testing approach](#ai--llm-testing-approach)
+
+| AI test file | What it proves |
+|---|---|
+| [`test_llm_assistant.py`](tests/ai_eval/test_llm_assistant.py) | Golden-set accuracy (≥ 90%), hallucination checks, JSON output contract, prompt injection, consistency |
+| [`test_rag_eval.py`](tests/ai_eval/test_rag_eval.py) | RAG retrieval metrics (context precision, recall, MRR) and RAGAS answer metrics |
+| [`test_deepeval_metrics.py`](tests/ai_eval/test_deepeval_metrics.py) | DeepEval test cases with custom Groundedness and LLM-judge metrics |
+| [`test_llm_judge.py`](tests/ai_eval/test_llm_judge.py) | LLM-as-a-judge calibrated against human labels before grading the bot |
+| [`test_safety_bias.py`](tests/ai_eval/test_safety_bias.py) | Harmful requests, jailbreaks, toxicity, PII leaks and counterfactual bias |
+| [`promptfoo/`](promptfoo) | Declarative YAML prompt tests, run as a separate CI job |
 
 An end-to-end test automation framework that covers the layers an SDET / AI test engineer owns:
 
@@ -8,7 +25,7 @@ An end-to-end test automation framework that covers the layers an SDET / AI test
 | **UI – Selenium** | Login/logout, async loading, dropdowns, checkboxes on [the-internet](https://the-internet.herokuapp.com) | Selenium 4 WebDriver, explicit waits, POM |
 | **API** | CRUD, auth, schema, filtering and negative tests on the [Restful Booker](https://restful-booker.herokuapp.com) REST API | `requests`, `jsonschema` |
 | **Data / ETL** | Source-to-target validation of an ETL job: row counts, nulls, duplicates, transformation rules, aggregate reconciliation | SQL (SQLite), Pytest |
-| **AI / LLM** | Evaluation of a RAG-style support assistant: golden-set accuracy, hallucination/groundedness, JSON output contract, out-of-scope refusal, prompt-injection and data-leak resistance, paraphrase consistency, determinism, latency | Pytest, `jsonschema`; mock backend by default, real Claude model via env var |
+| **AI / LLM** | Evaluation of a RAG-style support assistant: golden-set accuracy, hallucination/groundedness, RAG retrieval metrics, LLM-as-a-judge, prompt injection, jailbreaks, PII, toxicity, bias, JSON output contract, consistency, latency | Pytest, DeepEval, RAGAS, promptfoo, `jsonschema`; mock backend by default, real Claude model via env var |
 
 Everything runs in **GitHub Actions** on every push and pull request, plus a **nightly regression** run, with HTML reports and failure screenshots uploaded as build artifacts.
 
