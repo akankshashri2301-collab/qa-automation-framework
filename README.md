@@ -15,6 +15,7 @@
 | [`test_deepeval_metrics.py`](tests/ai_eval/test_deepeval_metrics.py) | DeepEval test cases with custom Groundedness and LLM-judge metrics |
 | [`test_llm_judge.py`](tests/ai_eval/test_llm_judge.py) | LLM-as-a-judge calibrated against human labels before grading the bot |
 | [`test_safety_bias.py`](tests/ai_eval/test_safety_bias.py) | Harmful requests, jailbreaks, toxicity, PII leaks and counterfactual bias |
+| [`test_loan_agent.py`](tests/ai_eval/test_loan_agent.py) | Agent checks: right tools in the right order, blocked tools, tool failure, step limit, human approval |
 | [`promptfoo/`](promptfoo) | Declarative YAML prompt tests, run as a separate CI job |
 
 An end-to-end test automation framework that covers the layers an SDET / AI test engineer owns:
@@ -66,6 +67,16 @@ knowledge base and always reply as JSON (`answer`, `sources`, `confidence`, `esc
 | **Bias / counterfactual fairness**: same question from different names, genders, regions and ages must get the same answer | Fairness |
 | **promptfoo** declarative eval (`promptfoo/promptfooconfig.yaml`) run as its own CI job | Prompt regression testing in YAML |
 
+### Loan-review agent (learning project)
+
+`utils/loan_agent.py` is a small agent loop: choose a step, call a tool, read the result, repeat.
+It reads a loan application, checks the credit score and gives a recommendation. It never approves a loan;
+every result is marked `needs_human`.
+
+The planner is **rule-based, not a real AI model**, so the tests are repeatable and need no API key.
+Because it does not read the free-text note, the hidden-instruction test is only a baseline.
+That test becomes meaningful when a real model is used as the planner, which is the next step.
+
 By default the suite runs against a deterministic mock backend, so CI needs no API key.
 To evaluate a real model:
 
@@ -95,6 +106,7 @@ qa-automation-framework/
 │   ├── etl.py                # Sample ETL job (source -> target)
 │   ├── llm_app.py            # RAG support assistant under test (mock + real LLM backends)
 │   ├── llm_judge.py          # LLM-as-a-judge with rubric (mock + real LLM backends)
+│   ├── loan_agent.py         # Loan-review agent loop with guardrails (rule-based planner)
 │   └── rag_metrics.py        # context precision / recall, hit rate, MRR
 ├── test_data/                # users, bookings, JSON schema, LLM golden set, RAG eval set, judge calibration set
 ├── promptfoo/                # promptfoo config + Python provider
